@@ -1,0 +1,75 @@
+# Checks for pull requests to the ECDLP AI research repository.
+#
+# Security model:
+# - Triggered by `pull_request` only (never `pull_request_target`): runs from forks get a read-only
+#   token and no secrets. This workflow uses no secrets at all.
+# - Submitted code is never executed. Python files are only compiled (py_compile parses; it does not run).
+# - The check scripts are loaded from the BASE commit, so a PR cannot weaken them by editing tools/.
+#   A PR can still edit this workflow file itself (GitHub runs the PR's version for `pull_request`);
+#   protect /.github/ with CODEOWNERS + required review. The platform's own PR inspection is authoritative.
+# - Actions are pinned to full commit SHAs (a tag can be moved; a commit cannot).
+
+name: check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Load the check scripts from the base commit
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/checks"
+          git show "$BASE_SHA:tools/check_paths.py" > "$RUNNER_TEMP/checks/check_paths.py"
+          git show "$BASE_SHA:tools/secret-patterns.txt" > "$RUNNER_TEMP/checks/secret-patterns.txt"
+
+      - name: Paths, sizes, binaries, symlinks
+        run: |
+          python3 -I "$RUNNER_TEMP/checks/check_paths.py" \
+            --event "$GITHUB_EVENT_PATH" \
+            --list-out "$RUNNER_TEMP/changed.list"
+
+      - name: Key material and credentials
+        run: |
+          found=0
+          while IFS= read -r -d '' f; do
+            if grep -qIE -f "$RUNNER_TEMP/checks/secret-patterns.txt" -- "$f"; then
+              # Print only line numbers: never echo a possible secret into a public log.
+              lines=$(grep -nIE -f "$RUNNER_TEMP/checks/secret-patterns.txt" -- "$f" | cut -d: -f1 | tr '\n' ' ')
+              echo "::error file=$f::possible key material or credential on line(s) $lines"
+              found=1
+            fi
+          done < "$RUNNER_TEMP/changed.list"
+          if [ "$found" = 1 ]; then
+            echo "Remove the material, then rewrite the branch history so it is not in any commit."
+            exit 1
+          fi
+          echo "no key material found"
+
+      - name: Python syntax (compile only, nothing is executed)
+        run: |
+          bad=0
+          while IFS= read -r -d '' f; do
+            case "$f" in
+              *.py) python3 -I -m py_compile "$f" || bad=1 ;;
+            esac
+          done < "$RUNNER_TEMP/changed.list"
+          exit "$bad"

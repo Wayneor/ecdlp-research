@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Lean / Lake build output
+.lake/
+build/
+lake-packages/
+
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+
+# Never commit secrets or local agent state
+.env
+.env.*
+*.key
+*.pem
+key
