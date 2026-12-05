@@ -1,0 +1,106 @@
+{
+  "sources": {
+    "S-00033": "43672c52ef6553159e07b1a62bbff29e01f12913446a9443eefe74a8cd9aa8bc",
+    "S-00005": "496dc1b929c47171db0a133105c6e9cc62cfeab2df0a2a8416c3b8ee58e42c9e"
+  },
+  "paired": [
+    {
+      "bits": 20,
+      "targets": 24,
+      "geo_speedup_ops": 0.9714,
+      "geo_speedup_steps": 1.0236
+    },
+    {
+      "bits": 22,
+      "targets": 24,
+      "geo_speedup_ops": 1.638,
+      "geo_speedup_steps": 1.7242
+    },
+    {
+      "bits": 24,
+      "targets": 24,
+      "geo_speedup_ops": 1.0912,
+      "geo_speedup_steps": 1.1593
+    },
+    {
+      "bits": 26,
+      "targets": 24,
+      "geo_speedup_ops": 1.2347,
+      "geo_speedup_steps": 1.3094
+    },
+    {
+      "bits": 28,
+      "targets": 24,
+      "geo_speedup_ops": 1.5856,
+      "geo_speedup_steps": 1.674
+    },
+    {
+      "bits": 30,
+      "targets": 24,
+      "geo_speedup_ops": 1.145,
+      "geo_speedup_steps": 1.2115
+    },
+    {
+      "bits": 32,
+      "targets": 24,
+      "geo_speedup_ops": 1.4472,
+      "geo_speedup_steps": 1.5314
+    },
+    {
+      "bits": 34,
+      "targets": 24,
+      "geo_speedup_ops": 1.2134,
+      "geo_speedup_steps": 1.2845
+    },
+    {
+      "bits": 36,
+      "targets": 24,
+      "geo_speedup_ops": 1.0605,
+      "geo_speedup_steps": 1.1226
+    }
+  ],
+  "published_ops": 1.2461,
+  "published_steps": 1.318,
+  "baseline": [
+    {
+      "instance": "I-002",
+      "runs": 400,
+      "mean": 864.3,
+      "std": 440.5,
+      "min": 90,
+      "max": 2720
+    },
+    {
+      "instance": "I-003",
+      "runs": 400,
+      "mean": 3514.6,
+      "std": 1839,
+      "min": 238,
+      "max": 9008
+    },
+    {
+      "instance": "I-004",
+      "runs": 400,
+      "mean": 8406.3,
+      "std": 4361.2,
+      "min": 433,
+      "max": 26027
+    },
+    {
+      "instance": "I-005",
+      "runs": 400,
+      "mean": 74836.9,
+      "std": 37490.3,
+      "min": 2283,
+      "max": 191240
+    },
+    {
+      "instance": "I-006",
+      "runs": 200,
+      "mean": 159028.9,
+      "std": 86596.8,
+      "min": 5262,
+      "max": 408152
+    }
+  ]
+}
